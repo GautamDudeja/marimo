@@ -30,7 +30,7 @@ from marimo._server.uvicorn_utils import close_uvicorn
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
 
-    from starlette.applications import Starlette
+    from fastapi import FastAPI
 
 LOGGER = _loggers.marimo_logger()
 
@@ -38,7 +38,7 @@ background_tasks: set[asyncio.Task[Any]] = set()
 
 
 @contextlib.asynccontextmanager
-async def lsp(app: Starlette) -> AsyncIterator[None]:
+async def lsp(app: FastAPI) -> AsyncIterator[None]:
     state = AppState.from_app(app)
     user_config = state.config_manager.get_config()
     session_mgr = state.session_manager
@@ -70,7 +70,7 @@ async def lsp(app: Starlette) -> AsyncIterator[None]:
 
 
 @contextlib.asynccontextmanager
-async def tool_manager(app: Starlette) -> AsyncIterator[None]:
+async def tool_manager(app: FastAPI) -> AsyncIterator[None]:
     try:
         # Initialize and attach to app state
         setup_tool_manager(app)
@@ -82,7 +82,7 @@ async def tool_manager(app: Starlette) -> AsyncIterator[None]:
 
 
 @contextlib.asynccontextmanager
-async def mcp(app: Starlette) -> AsyncIterator[None]:
+async def mcp(app: FastAPI) -> AsyncIterator[None]:
     if TYPE_CHECKING:
         from marimo._server.ai.mcp import MCPClient
 
@@ -138,7 +138,7 @@ async def mcp(app: Starlette) -> AsyncIterator[None]:
 
 
 @contextlib.asynccontextmanager
-async def open_browser(app: Starlette) -> AsyncIterator[None]:
+async def open_browser(app: FastAPI) -> AsyncIterator[None]:
     state = AppState.from_app(app)
     if not state.headless:
         url = _startup_url(state)
@@ -153,7 +153,7 @@ async def open_browser(app: Starlette) -> AsyncIterator[None]:
 
 
 @contextlib.asynccontextmanager
-async def logging(app: Starlette) -> AsyncIterator[None]:
+async def logging(app: FastAPI) -> AsyncIterator[None]:
     state = AppState.from_app(app)
     manager: SessionManager = state.session_manager
     file_router = manager.file_router
@@ -188,7 +188,7 @@ async def logging(app: Starlette) -> AsyncIterator[None]:
 
 
 @contextlib.asynccontextmanager
-async def signal_handler(app: Starlette) -> AsyncIterator[None]:
+async def signal_handler(app: FastAPI) -> AsyncIterator[None]:
     state = AppState.from_app(app)
     manager = state.session_manager
 
@@ -206,7 +206,7 @@ async def signal_handler(app: Starlette) -> AsyncIterator[None]:
 
 
 @contextlib.asynccontextmanager
-async def etc(app: Starlette) -> AsyncIterator[None]:
+async def etc(app: FastAPI) -> AsyncIterator[None]:
     del app
     # Mimetypes
     initialize_mimetypes()

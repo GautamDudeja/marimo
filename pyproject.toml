@@ -29,10 +29,10 @@ dependencies = [
     # - 0.22.0 introduced timeout-graceful-shutdown, which we use
     "uvicorn>=0.22.0",
     # web framework
-    # - 0.29.0 introduced Middleware kwargs, which we use
-    # - starlette 0.36.0 introduced a bug
-    "starlette>=0.35.0,!=0.36.0",
-    # websockets for use with starlette, and for lsp
+    # FastAPI is built on Starlette and provides the same functionality
+    # - 0.100.0 is a stable version with good Starlette compatibility
+    "fastapi>=0.100.0",
+    # websockets for use with fastapi, and for lsp
     "websockets >= 14.2.0",
     # loro for collaborative editing
     "loro>=1.5.0; python_version >= '3.11' and python_version < '3.14'",
@@ -42,7 +42,7 @@ dependencies = [
     "docutils>=0.16.0",
     # to show RAM, CPU usage, other system utilities
     "psutil>=5.0",
-    # required dependency in Starlette for SessionMiddleware support
+    # required dependency in FastAPI/Starlette for SessionMiddleware support
     "itsdangerous>=2.0.0",
     # for dataframe support
     "narwhals>=2.0.0",

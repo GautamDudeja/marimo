@@ -383,14 +383,14 @@ def create_asgi_app(
             uvicorn.run(app, port=8000)
         ```
     """
-    from starlette.applications import Starlette
+    from fastapi import FastAPI
     from starlette.responses import RedirectResponse
 
     import marimo._server.api.lifespans as lifespans
     from marimo._config.manager import get_default_config_manager
     from marimo._server.file_router import AppFileRouter
     from marimo._server.lsp import NoopLspServer
-    from marimo._server.main import create_starlette_app
+    from marimo._server.main import create_fastapi_app
     from marimo._server.model import SessionMode
     from marimo._server.registry import LIFESPAN_REGISTRY
     from marimo._server.sessions import SessionManager
@@ -400,7 +400,7 @@ def create_asgi_app(
     from marimo._utils.marimo_path import MarimoPath
 
     config_reader = get_default_config_manager(current_path=None)
-    base_app = Starlette()
+    base_app = FastAPI()
     base_app.state.asset_url = asset_url
 
     # Default to an empty token
@@ -473,7 +473,7 @@ def create_asgi_app(
                 ttl_seconds=session_ttl,
             )
             enable_auth = not AuthToken.is_empty(auth_token)
-            app = create_starlette_app(
+            app = create_fastapi_app(
                 base_url="",
                 lifespan=Lifespans(
                     [

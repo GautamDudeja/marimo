@@ -11,7 +11,7 @@ from marimo._server.tokens import SkewProtectionToken
 from marimo._types.ids import SessionId
 
 if TYPE_CHECKING:
-    from starlette.applications import Starlette
+    from fastapi import FastAPI
     from starlette.datastructures import State
     from starlette.requests import Request
     from starlette.types import ASGIApp
@@ -30,7 +30,7 @@ class AppStateBase:
         return AppState(request)
 
     @staticmethod
-    def from_app(asgi: Starlette) -> AppStateBase:
+    def from_app(asgi: FastAPI) -> AppStateBase:
         """Get the app state with an ASGIApp app."""
         return AppStateBase(cast(Any, asgi).state)
 
