@@ -4,10 +4,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Optional
 
-from starlette.applications import Starlette
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
-from starlette.middleware.cors import CORSMiddleware
 
 from marimo import _loggers
 from marimo._server.api.auth import (
@@ -34,7 +34,9 @@ from marimo._server.registry import MIDDLEWARE_REGISTRY
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from starlette.types import Lifespan
+    from starlette.types import (
+        Lifespan,  # FastAPI uses Starlette's Lifespan type
+    )
 
 LOGGER = _loggers.marimo_logger()
 
@@ -46,18 +48,18 @@ class LspPorts:
 
 
 # Create app
-def create_starlette_app(
+def create_fastapi_app(
     *,
     base_url: str,
     host: Optional[str] = None,
     middleware: Optional[list[Middleware]] = None,
-    lifespan: Optional[Lifespan[Starlette]] = None,
+    lifespan: Optional[Lifespan[FastAPI]] = None,
     enable_auth: bool = True,
     allow_origins: Optional[tuple[str, ...]] = None,
     lsp_servers: Optional[list[LspServer]] = None,
     skew_protection: bool = True,
     timeout: Optional[float] = None,
-) -> Starlette:
+) -> FastAPI:
     final_middlewares: list[Middleware] = []
 
     if allow_origins is None:
@@ -106,7 +108,7 @@ def create_starlette_app(
 
     final_middlewares.extend(MIDDLEWARE_REGISTRY.get_all())
 
-    app = Starlette(
+    app = FastAPI(
         routes=build_routes(base_url=base_url),
         middleware=final_middlewares,
         lifespan=lifespan,

@@ -13,7 +13,7 @@ from starlette.testclient import TestClient
 from marimo._config.manager import MarimoConfigManager, UserConfigManager
 from marimo._config.utils import CONFIG_FILENAME
 from marimo._server.api.deps import AppState
-from marimo._server.main import create_starlette_app
+from marimo._server.main import create_fastapi_app
 from marimo._server.session.session_view import SessionView
 from marimo._server.sessions import SessionManager
 from marimo._server.utils import initialize_asyncio
@@ -23,7 +23,7 @@ from tests.utils import assert_serialize_roundtrip
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterator
 
-app = create_starlette_app(base_url="", enable_auth=True)
+app = create_fastapi_app(base_url="", enable_auth=True)
 
 
 @pytest.fixture(scope="session", autouse=True)

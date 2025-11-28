@@ -18,7 +18,7 @@ from marimo._messaging.ops import StartupLogs
 from marimo._runtime.requests import SerializedCLIArgs
 from marimo._server.file_router import AppFileRouter
 from marimo._server.lsp import CompositeLspServer, NoopLspServer
-from marimo._server.main import create_starlette_app
+from marimo._server.main import create_fastapi_app
 from marimo._server.model import SessionMode
 from marimo._server.registry import LIFESPAN_REGISTRY
 from marimo._server.sessions import SessionManager
@@ -261,7 +261,7 @@ def start(
 
     (external_port, external_host) = _resolve_proxy(port, host, proxy)
     enable_auth = not AuthToken.is_empty(session_manager.auth_token)
-    app = create_starlette_app(
+    app = create_fastapi_app(
         base_url=base_url,
         host=external_host,
         lifespan=Lifespans(lifespans_list),

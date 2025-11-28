@@ -4,7 +4,7 @@ import base64
 from typing import Any
 
 import pytest
-from starlette.applications import Starlette
+from fastapi import FastAPI
 from starlette.authentication import SimpleUser
 from starlette.datastructures import Headers, QueryParams
 from starlette.requests import HTTPConnection
@@ -17,7 +17,7 @@ from marimo._server.api.auth import (
     validate_auth,
 )
 from marimo._server.api.middleware import AuthBackend
-from marimo._server.main import create_starlette_app
+from marimo._server.main import create_fastapi_app
 from tests._server.mocks import get_mock_session_manager
 
 
@@ -32,7 +32,7 @@ async def mock_send(message: Any) -> None:
     pass
 
 
-async def test_custom_session_middleware_call(app: Starlette):
+async def test_custom_session_middleware_call(app: FastAPI):
     middleware = CustomSessionMiddleware(app, "secret_key")
     scope = create_connection(app).scope
 
@@ -41,7 +41,7 @@ async def test_custom_session_middleware_call(app: Starlette):
 
 
 async def test_custom_session_middleware_call_with_port():
-    app = Starlette()
+    app = FastAPI()
     middleware = CustomSessionMiddleware(app, "secret_key")
     scope = create_connection(app).scope
 
@@ -50,8 +50,8 @@ async def test_custom_session_middleware_call_with_port():
 
 
 @pytest.fixture
-def app() -> Starlette:
-    app = create_starlette_app(base_url="", enable_auth=True)
+def app() -> FastAPI:
+    app = create_fastapi_app(base_url="", enable_auth=True)
     app.state.session_manager = get_mock_session_manager()
     app.state.config_manager = UserConfigManager()
     app.state.host = "localhost"
@@ -61,7 +61,7 @@ def app() -> Starlette:
     return app
 
 
-def create_connection(app: Starlette) -> HTTPConnection:
+def create_connection(app: FastAPI) -> HTTPConnection:
     conn = HTTPConnection(
         {
             "type": "http",
@@ -75,7 +75,7 @@ def create_connection(app: Starlette) -> HTTPConnection:
     return conn
 
 
-async def test_validate_auth_with_valid_cookie(app: Starlette):
+async def test_validate_auth_with_valid_cookie(app: FastAPI):
     conn = create_connection(app)
     # Run all middleware
     await app.build_middleware_stack()(conn.scope, mock_receive, mock_send)
@@ -86,7 +86,7 @@ async def test_validate_auth_with_valid_cookie(app: Starlette):
     assert validate_auth(conn) is True
 
 
-async def test_validate_auth_with_bad_cookie(app: Starlette):
+async def test_validate_auth_with_bad_cookie(app: FastAPI):
     conn = create_connection(app)
     # Run all middleware
     await app.build_middleware_stack()(conn.scope, mock_receive, mock_send)
@@ -95,7 +95,7 @@ async def test_validate_auth_with_bad_cookie(app: Starlette):
     assert validate_auth(conn) is False
 
 
-async def test_validate_auth_with_valid_access_token(app: Starlette):
+async def test_validate_auth_with_valid_access_token(app: FastAPI):
     conn = create_connection(app)
     # Run all middleware
     await app.build_middleware_stack()(conn.scope, mock_receive, mock_send)
@@ -105,7 +105,7 @@ async def test_validate_auth_with_valid_access_token(app: Starlette):
     assert validate_auth(conn) is True
 
 
-async def test_validate_auth_with_invalid_access_token(app: Starlette):
+async def test_validate_auth_with_invalid_access_token(app: FastAPI):
     conn = create_connection(app)
     # Run all middleware
     await app.build_middleware_stack()(conn.scope, mock_receive, mock_send)
@@ -114,7 +114,7 @@ async def test_validate_auth_with_invalid_access_token(app: Starlette):
     assert validate_auth(conn) is False
 
 
-async def test_validate_auth_with_valid_basic_auth(app: Starlette):
+async def test_validate_auth_with_valid_basic_auth(app: FastAPI):
     conn = create_connection(app)
     auth_token = AppState.from_app(app).session_manager.auth_token
     # Run all middleware
@@ -128,7 +128,7 @@ async def test_validate_auth_with_valid_basic_auth(app: Starlette):
 
 
 async def test_validate_auth_with_missing_password_in_basic_auth(
-    app: Starlette,
+    app: FastAPI,
 ):
     conn = create_connection(app)
     # Run all middleware
@@ -139,7 +139,7 @@ async def test_validate_auth_with_missing_password_in_basic_auth(
     assert validate_auth(conn) is False
 
 
-async def test_validate_auth_with_no_auth(app: Starlette):
+async def test_validate_auth_with_no_auth(app: FastAPI):
     conn = create_connection(app)
     # Run all middleware
     await app.build_middleware_stack()(conn.scope, mock_receive, mock_send)
@@ -147,7 +147,7 @@ async def test_validate_auth_with_no_auth(app: Starlette):
 
 
 async def test_custom_auth_middleware_preserves_user():
-    app = Starlette()
+    app = FastAPI()
     app.state.session_manager = get_mock_session_manager()
 
     async def test_app(scope: Any, receive: Any, send: Any) -> None:
@@ -175,7 +175,7 @@ async def test_custom_auth_middleware_preserves_user():
 
 
 async def test_custom_auth_middleware_without_user():
-    app = Starlette()
+    app = FastAPI()
     app.state.session_manager = get_mock_session_manager()
 
     async def test_app(scope: Any, receive: Any, send: Any) -> None:

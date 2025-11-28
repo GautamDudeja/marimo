@@ -53,12 +53,12 @@ OutC = TypeVar("OutC", covariant=True)
 if TYPE_CHECKING:
     from collections.abc import Awaitable
 
-    from starlette.applications import Starlette
+    from fastapi import FastAPI
 
 
 @dataclass
 class ToolContext:
-    app: Optional[Starlette] = None
+    app: Optional[FastAPI] = None
 
     @property
     def session_manager(self) -> SessionManager:
@@ -67,7 +67,7 @@ class ToolContext:
         session_manager = state.session_manager
         return session_manager
 
-    def get_app(self) -> Starlette:
+    def get_app(self) -> FastAPI:
         app = self.app
         if app is None:
             raise ToolExecutionError(

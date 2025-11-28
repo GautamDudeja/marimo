@@ -497,15 +497,15 @@ def inline_packages(name: Path) -> None:
 
 @click.command(help="Print all routes")
 def print_routes() -> None:
-    from starlette.applications import Starlette
+    from fastapi import FastAPI
     from starlette.routing import Mount, Route, Router
 
-    from marimo._server.main import create_starlette_app
+    from marimo._server.main import create_fastapi_app
 
-    app = create_starlette_app(base_url="")
+    app = create_fastapi_app(base_url="")
 
     def print_all_routes(app: Any, base_path: str = "") -> None:
-        if not isinstance(app, (Starlette, Router)):
+        if not isinstance(app, (FastAPI, Router)):
             return
         for route in app.routes:
             if isinstance(route, Route) and route.methods is not None:
@@ -564,10 +564,10 @@ def preview(file_path: Path, port: int, host: str, headless: bool) -> None:
     import webbrowser
 
     import uvicorn
-    from starlette.applications import Starlette
-    from starlette.responses import HTMLResponse
+    from fastapi import FastAPI
+    from fastapi.responses import HTMLResponse
+    from fastapi.staticfiles import StaticFiles
     from starlette.routing import Route
-    from starlette.staticfiles import StaticFiles
 
     from marimo._ast.app_config import _AppConfig
     from marimo._config.config import DEFAULT_CONFIG
@@ -650,8 +650,8 @@ def preview(file_path: Path, port: int, host: str, headless: bool) -> None:
             del request
             return HTMLResponse(html_content)
 
-        # Create Starlette app
-        app = Starlette(
+        # Create FastAPI app
+        app = FastAPI(
             routes=[
                 Route("/", serve_html),
                 Route("/index.html", serve_html),
